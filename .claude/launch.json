@@ -4,7 +4,13 @@
     {
       "name": "mythos-lp",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8899"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8899",
+        "--directory",
+        "C:/Users/igori/projetos/mythos-lp"
+      ],
       "port": 8899
     }
   ]
