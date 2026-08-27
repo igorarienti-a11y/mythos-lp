@@ -467,6 +467,38 @@ html.no-anim .rv{opacity:1;transform:none}
    O Windows do Igor liga o prefers-reduced-motion sozinho (MinAnimate=0),
    e isso desligava animações que ele não pediu para desligar. */
 window.MYTHOS_FORCAR_ANIMACAO = true;
+
+/* ---------- F5 abre no topo ----------
+   Duas coisas diferentes puxavam a página para baixo ao atualizar, e só uma
+   estava tratada:
+   1. a restauração de scroll do navegador -> scrollRestoration = 'manual';
+   2. o #hash que SOBRA na URL depois de um clique num CTA. Todo CTA aponta
+      para #contato, então quem tocou em "Quero um diagnóstico" fica com
+      .../#contato na barra e, no F5, o navegador pula para o formulário.
+      Isso não é restauração de scroll -- é navegação por fragmento, e o
+      scrollRestoration não tem nada a ver com ela. Era o caso do Igor.
+
+   Só mexe quando a navegação é RELOAD: link com #contato mandado de propósito
+   para alguém continua abrindo no formulário. */
+(function(){
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  var recarregou = false;
+  try {
+    var nav = performance.getEntriesByType('navigation')[0];
+    recarregou = nav ? nav.type === 'reload'
+                     : performance.navigation && performance.navigation.type === 1;
+  } catch(e){}
+  if (!recarregou) return;
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  // de novo no load: o ScrollTrigger dá refresh depois das fontes assentarem e
+  // isso ainda pode deslocar a página
+  window.addEventListener('load', function(){
+    window.scrollTo(0,0);
+    var sm = window.ScrollSmoother && ScrollSmoother.get && ScrollSmoother.get();
+    if (sm) sm.scrollTop(0);
+  });
+})();
+
 (function(){
   var quer = window.MYTHOS_FORCAR_ANIMACAO ||
              !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1022,9 +1054,8 @@ burger.addEventListener('click', function(){ setMenu(!navlinks.classList.contain
 navlinks.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ setMenu(false); }); });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') setMenu(false); });
 
-/* sempre abrir no topo: sem isso o navegador restaura a posição e o
-   ScrollTrigger calcula os pins a partir do lugar errado */
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+/* o scrollRestoration e o F5-abre-no-topo já foram tratados no <script> do
+   <head> -- lá em cima, porque precisa rodar antes de o #contato ser parseado */
 
 /* ===================== fallback sem GSAP ===================== */
 if (!TEM_GSAP || !ANIMA){
