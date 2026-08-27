@@ -192,7 +192,10 @@ header.over-dark .progress{background:#fff}
 
 /* ==================== PROBLEMA (scrub palavra a palavra) ==================== */
 #problema{background:var(--branco)}
-.prob-stage{min-height:100vh;display:flex;align-items:center}
+/* svh e nao vh: no celular 100vh e a viewport GRANDE (barra de endereco escondida),
+   entao o palco pinado nascia mais alto que a tela e o pin recalculava a cada vez
+   que a barra some/aparece -- o "pulo" que faz a rolagem parecer instavel. */
+.prob-stage{min-height:100vh;min-height:100svh;display:flex;align-items:center}
 .prob-txt{font-weight:900;letter-spacing:-.04em;line-height:1.06;
   font-size:clamp(25px,4.3vw,60px);max-width:20ch}
 .prob-txt .w{display:inline-block}
@@ -206,7 +209,7 @@ header.over-dark .progress{background:#fff}
 .svc-intro{padding:clamp(80px,11vh,140px) 0 clamp(40px,6vh,70px)}
 /* O elemento pinado tem que caber na viewport: pina o PALCO (100vh), não a
    seção inteira. A intro e o rodapé rolam normalmente por fora. */
-.svc-stage{height:100vh;display:flex;flex-direction:column;justify-content:center;
+.svc-stage{height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;
   gap:clamp(16px,2.6vh,32px);padding:76px 0 26px}
 .svc-viewport{overflow:hidden}
 /* recuo que faz o 1º painel nascer na MESMA coluna do resto da página, em vez de
@@ -362,7 +365,8 @@ html.no-anim .rv{opacity:1;transform:none}
     padding:90px 34px 40px;transform:translateX(100%);
     transition:transform .42s cubic-bezier(.2,.75,.2,1)}
   .nav-links.open{transform:translateX(0)}
-  .nav-links a{font-size:16px;opacity:1}
+  /* 25px de altura era so a linha do texto: no drawer o dedo precisa de area */
+  .nav-links a{font-size:16px;opacity:1;padding:12px 0;width:100%}
   .nav-links a.btn{width:100%;background:#fff;color:var(--roxo)}
   .burger{display:flex}
   .burger.x span:nth-child(1){transform:translateY(7px) rotate(45deg)}
@@ -929,6 +933,9 @@ function setMenu(open){
   navlinks.classList.toggle('open', open);
   burger.classList.toggle('x', open);
   document.body.classList.toggle('no-scroll', open);
+  // overflow:hidden no body não segura o normalizeScroll, que lê o toque direto:
+  // sem isto a página rola atrás do menu aberto no celular
+  if (window.ScrollTrigger && ScrollTrigger.isTouch === 1) ScrollTrigger.normalizeScroll(!open);
   burger.setAttribute('aria-expanded', open ? 'true' : 'false');
   burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
 }
@@ -967,15 +974,30 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText, DrawSVGPlugin);
    só o primeiro frame — tudo abaixo da dobra sai em branco, dando falso negativo.
    Ligar isto devolve o scroll nativo e as capturas voltam a funcionar. */
 var QA_SEM_SMOOTHER = false;
-var smoother = QA_SEM_SMOOTHER ? null : ScrollSmoother.create({
+
+/* TOQUE = celular/tablet. ScrollTrigger.isTouch: 0 = só mouse, 1 = só toque, 2 = os dois. */
+var TOQUE = ScrollTrigger.isTouch === 1;
+
+/* a barra de endereço do celular muda a altura da viewport no meio da rolagem;
+   sem isto o ScrollTrigger dá refresh e recalcula todo pin no meio do caminho */
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+/* No celular o ScrollSmoother não entra. Com smoothTouch:false ele já não suavizava
+   nada, mas continuava embrulhando a página inteira num wrapper position:fixed com
+   transform -- uma camada de composição do tamanho do documento, que é justamente o
+   que faz a rolagem engasgar no aparelho fraco. Em troca liga-se o normalizeScroll:
+   ele traz a rolagem do toque para a mesma thread do ScrollTrigger, e é o que mantém
+   o pin colado no dedo em vez de correr atrás dele. */
+var smoother = (QA_SEM_SMOOTHER || TOQUE) ? null : ScrollSmoother.create({
   wrapper:'#smooth-wrapper',
   content:'#smooth-content',
   smooth: 1.15,
   effects: true,          // habilita data-speed / data-lag
-  smoothTouch: false,     // no celular o scroll nativo é melhor
+  smoothTouch: false,
   normalizeScroll: true,
   ignoreMobileResize: true
 });
+if (TOQUE) ScrollTrigger.normalizeScroll(true);
 if(smoother) smoother.scrollTop(0); else window.scrollTo(0,0);
 
 /* ---------- barra de progresso ---------- */
@@ -1029,12 +1051,16 @@ document.fonts.ready.then(function(){
    reage a você, mesmo sem saber por quê. */
 (function(){
   var track = document.getElementById('stripTrack'); if(!track) return;
-  var loop = gsap.to(track, {xPercent:-50, duration:34, ease:'none', repeat:-1});
+  var loop = gsap.to(track, {xPercent:-50, duration:34, ease:'none', repeat:-1, force3D:true});
   var ts = {v:1}, idle;
+  /* teto de aceleração menor no toque: o flick do dedo cospe picos de velocidade
+     muito maiores que a roda do mouse, e a faixa disparava a 5,5x de repente --
+     é o efeito lendo como "instável" em vez de "reativo". */
+  var TETO = TOQUE ? 2.2 : 5.5, DIV = TOQUE ? 1400 : 620;
   ScrollTrigger.create({
     start:0, end:'max',
     onUpdate:function(self){
-      var alvo = self.direction * gsap.utils.clamp(1, 5.5, 1 + Math.abs(self.getVelocity())/620);
+      var alvo = self.direction * gsap.utils.clamp(1, TETO, 1 + Math.abs(self.getVelocity())/DIV);
       gsap.to(ts, {v:alvo, duration:.35, overwrite:true,
                    onUpdate:function(){ loop.timeScale(ts.v); }});
       clearTimeout(idle);
@@ -1076,19 +1102,24 @@ document.fonts.ready.then(function(){
 
   gsap.to(track, {
     x: function(){ return -distancia(); },
+    force3D:true,
     ease:'none',                       // obrigatório: qualquer outra ease quebra o mapa scroll↔posição
     scrollTrigger:{
       trigger:'#svcStage',
       start:'top top',
       end:function(){ return '+=' + distancia(); },
-      pin:true, scrub:1, anticipatePin:1, invalidateOnRefresh:true,
+      pin:true, scrub: TOQUE ? .5 : 1, anticipatePin:1, invalidateOnRefresh:true,
       onUpdate:function(self){
         var p = self.progress;
         bar.style.width = (p*100).toFixed(2) + '%';
         var i = Math.min(N, Math.floor(p*N) + 1);
         count.textContent = ('0'+i).slice(-2) + ' — 0' + N;
 
-        // a inclinação segue a direção do movimento e volta ao zero sozinha
+        // a inclinação segue a direção do movimento e volta ao zero sozinha.
+        // No toque ela sai: skew num painel branco de tela cheia obriga o
+        // navegador a repintar tudo a cada frame, e é o efeito que menos
+        // se nota justamente onde custa mais.
+        if (TOQUE) return;
         var sk = gsap.utils.clamp(-7, 7, self.getVelocity() / -260);
         gsap.to(painels, {skewX:sk, duration:.5, ease:'power2.out', overwrite:'auto'});
       },
