@@ -89,11 +89,13 @@ img{max-width:100%;display:block}
 section{position:relative;scroll-margin-top:72px}
 .pad{padding:clamp(84px,12vh,168px) 0}
 
+/* Sem o tracinho antes do texto: é o maneirismo que entrega "site feito por IA",
+   e o Igor o reprovou por nome. As etiquetas de categoria ("Prova", "Quem somos")
+   saíram inteiras -- o H2 logo abaixo já dizia a mesma coisa. Sobraram as duas que
+   carregam informação: a linha BR ▸ PY do hero e a do rodapé do bloco de dor. */
 .lbl{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
-  display:flex;align-items:center;gap:12px;color:var(--roxo)}
-.lbl::before{content:"";width:34px;height:2px;background:var(--roxo);flex:0 0 auto}
+  display:block;color:var(--roxo)}
 .inv .lbl{color:#fff}
-.inv .lbl::before{background:#fff}
 
 /* line-height .92 é entrelinha de manchete em INGLÊS. Em português o acento não
    cabe: um "i" logo abaixo de um "q" precisa de 0,94em (descida 0,21 + pingo 0,73)
@@ -324,7 +326,7 @@ header.over-dark .progress{background:#fff}
 
 /* ==================== CONTATO ==================== */
 #contato{background:var(--roxo);color:#fff}
-.ct-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(36px,5vw,80px);align-items:start;margin-top:48px}
+.ct-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(36px,5vw,80px);align-items:start}
 .cinfo{display:flex;flex-direction:column;gap:2px;margin-top:var(--s-6);border-top:1px solid var(--linha-inv)}
 .cinfo a,.cinfo span.ci{display:flex;align-items:center;gap:16px;padding:19px 0;
   border-bottom:1px solid var(--linha-inv);font-family:var(--mono);font-size:13.5px;letter-spacing:.04em;
@@ -416,6 +418,14 @@ html.no-anim .rv{opacity:1;transform:none}
   .burger.x span:nth-child(1){transform:translateY(7px) rotate(45deg)}
   .burger.x span:nth-child(2){opacity:0}
   .burger.x span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  /* Sem cabeçalho no celular. Ele comia 68px de tela e, pior, era uma barra
+     fixa de largura inteira com backdrop-filter:blur(12px) -- o navegador
+     refazia esse blur a cada frame de rolagem. A conversão continua garantida
+     pela barra de baixo (.mcta), que já existia. Some junto o menu drawer e a
+     barra de progresso, que viviam dentro do header. */
+  header{display:none}
+  .hero{padding-top:clamp(34px,7vh,72px)}
+  .svc-stage{padding-top:24px}
   .mcta{display:block}
   body{padding-bottom:0}
   .wafab{bottom:88px;right:16px;width:50px;height:50px}
@@ -650,8 +660,7 @@ window.MYTHOS = {
 <!-- =================== SERVIÇOS (pin horizontal) =================== -->
 <section id="servicos" class="inv dark-zone">
   <div class="wrap svc-intro">
-    <span class="lbl rv">O que fazemos</span>
-    <h2 class="h-lg rv" style="margin:var(--s-5) 0 var(--s-5);max-width:16ch">Cinco frentes. Uma estrutura só.</h2>
+    <h2 class="h-lg rv" style="margin:0 0 var(--s-5);max-width:16ch">Cinco frentes. Uma estrutura só.</h2>
     <p class="lead rv">Cada peça alimenta a próxima: o tráfego abastece, a página converte,
       a automação responde, o conteúdo sustenta e o dado corrige a rota. Separadas, viram custo.</p>
   </div>
@@ -739,8 +748,7 @@ window.MYTHOS = {
 <!-- ============================ CASE ============================ -->
 <section id="case" class="pad">
   <div class="wrap">
-    <span class="lbl rv">Prova</span>
-    <h2 class="h-lg rv" style="margin:var(--s-5) 0 0;max-width:18ch">O que acontece quando a estrutura entra.</h2>
+    <h2 class="h-lg rv" style="margin:0;max-width:18ch">O que acontece quando a estrutura entra.</h2>
 
     <div class="case-grid">
       <dl class="case-meta rv">
@@ -774,8 +782,7 @@ window.MYTHOS = {
 <!-- =========================== MÉTODO =========================== -->
 <section id="metodo" class="pad">
   <div class="wrap">
-    <span class="lbl rv">Como funciona</span>
-    <h2 class="h-lg rv" style="margin:var(--s-5) 0 var(--s-5);max-width:15ch">Quatro etapas que não param de girar.</h2>
+    <h2 class="h-lg rv" style="margin:0 0 var(--s-5);max-width:15ch">Quatro etapas que não param de girar.</h2>
     <p class="lead rv">Não é campanha, é ciclo. A quarta etapa alimenta a primeira, e por isso
       a conta fica melhor no mês seis do que estava no mês um.</p>
 
@@ -819,8 +826,7 @@ window.MYTHOS = {
 <!-- ========================== BR + PY ========================== -->
 <section id="fronteira" class="pad">
   <div class="wrap">
-    <span class="lbl rv">Quem somos</span>
-    <h2 class="h-lg rv" style="margin:var(--s-5) 0 0;max-width:17ch">A extensão estratégica do seu marketing.</h2>
+    <h2 class="h-lg rv" style="margin:0;max-width:17ch">A extensão estratégica do seu marketing.</h2>
 
     <div class="paises">
       <div class="pais rv">
@@ -856,7 +862,6 @@ window.MYTHOS = {
 <!-- ========================== CONTATO ========================== -->
 <section id="contato" class="pad inv dark-zone">
   <div class="wrap">
-    <span class="lbl rv">Fale conosco</span>
     <div class="ct-grid">
       <div class="rv">
         <h2 class="h-md" style="margin:var(--s-5) 0 var(--s-4);max-width:14ch">Vamos olhar os seus números?</h2>
@@ -1069,22 +1074,37 @@ var smoother = (QA_SEM_SMOOTHER || TOQUE) ? null : ScrollSmoother.create({
 if (TOQUE) ScrollTrigger.normalizeScroll(true);
 if(smoother) smoother.scrollTop(0); else window.scrollTo(0,0);
 
-/* ---------- barra de progresso ---------- */
-var prog = document.getElementById('prog');
-ScrollTrigger.create({
-  start:0, end:'max',
-  onUpdate:function(self){ prog.style.width = (self.progress*100).toFixed(2) + '%'; }
-});
+/* ---------- o que só existe por causa do header ----------
+   Abaixo de 860px o header sai do ar, e estes dois efeitos saem com ele --
+   não como enfeite dispensável, mas porque custavam por frame de rolagem:
+   a barra de progresso escrevia `width` a cada frame da página inteira, e
+   as zonas escuras trocavam classe num elemento que nem está na tela.
+   Criados/derrubados no evento do matchMedia, para o giro do tablet não
+   deixar a página sem barra (ou com barra sobrando). */
+var mqHeader = window.matchMedia('(max-width: 860px)');
+var trigsHeader = [];
+function ligaHeader(){
+  trigsHeader.forEach(function(t){ t.kill(); });
+  trigsHeader = [];
+  if (mqHeader.matches) return;
 
-/* ---------- header inverte sobre bloco roxo/escuro ----------
-   detalhe barato que quase ninguém faz: o header assume a cor da seção
-   em vez de ficar um retângulo branco flutuando sobre o roxo */
-document.querySelectorAll('.dark-zone').forEach(function(zone){
-  ScrollTrigger.create({
-    trigger: zone, start:'top 68px', end:'bottom 68px',
-    onToggle:function(self){ hdr.classList.toggle('over-dark', self.isActive); }
+  var prog = document.getElementById('prog');
+  trigsHeader.push(ScrollTrigger.create({
+    start:0, end:'max',
+    onUpdate:function(self){ prog.style.width = (self.progress*100).toFixed(2) + '%'; }
+  }));
+
+  /* o header assume a cor da seção em vez de ficar um retângulo branco
+     flutuando sobre o roxo */
+  document.querySelectorAll('.dark-zone').forEach(function(zone){
+    trigsHeader.push(ScrollTrigger.create({
+      trigger: zone, start:'top 68px', end:'bottom 68px',
+      onToggle:function(self){ hdr.classList.toggle('over-dark', self.isActive); }
+    }));
   });
-});
+}
+ligaHeader();
+mqHeader.addEventListener('change', function(){ ligaHeader(); ScrollTrigger.refresh(); });
 
 /* ---------- reveal genérico (batch, não um trigger por elemento) ---------- */
 ScrollTrigger.batch('.rv', {
@@ -1121,11 +1141,23 @@ document.fonts.ready.then(function(){
 (function(){
   var track = document.getElementById('stripTrack'); if(!track) return;
   var loop = gsap.to(track, {xPercent:-50, duration:34, ease:'none', repeat:-1, force3D:true});
+
+  /* A faixa é um tween INFINITO: sem isto ela segue rodando e repintando
+     durante a página inteira, com a seção a milhares de pixels de distância.
+     Pausar fora de vista é o ganho mais barato de fluidez que a página tem. */
+  var vista = ScrollTrigger.create({
+    trigger:'#strip', start:'top bottom', end:'bottom top',
+    onToggle:function(self){ self.isActive ? loop.play() : loop.pause(); }
+  });
+  if(!vista.isActive) loop.pause();
+
+  /* No toque a faixa anda em velocidade CONSTANTE. A reação à velocidade do
+     scroll criava um tween novo a cada frame de rolagem, na página inteira --
+     é o oposto de fluidez, e o efeito mal se lê no celular. */
+  if (TOQUE) return;
+
   var ts = {v:1}, idle;
-  /* teto de aceleração menor no toque: o flick do dedo cospe picos de velocidade
-     muito maiores que a roda do mouse, e a faixa disparava a 5,5x de repente --
-     é o efeito lendo como "instável" em vez de "reativo". */
-  var TETO = TOQUE ? 2.2 : 5.5, DIV = TOQUE ? 1400 : 620;
+  var TETO = 5.5, DIV = 620;
   ScrollTrigger.create({
     start:0, end:'max',
     onUpdate:function(self){
