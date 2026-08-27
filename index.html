@@ -6,7 +6,10 @@
 <title>Mythos · Não vendemos alcance. Vendemos faturamento.</title>
 <meta name="description" content="Agência de performance BR + PY. Tráfego, site, automação, conteúdo e dado numa estrutura só — operada por quem sobe campanha todo dia." />
 <meta name="theme-color" content="#5C068C" />
-<link rel="canonical" href="https://igorarienti-a11y.github.io/mythos-lp/" />
+<!-- O site vive em www.agenciamythos.com (Vercel, deploy do mesmo repo). O GitHub
+     Pages serve uma cópia idêntica; com o canonical apontando para o domínio nos
+     dois, o Google consolida lá em vez de tratar como conteúdo duplicado. -->
+<link rel="canonical" href="https://www.agenciamythos.com/" />
 <meta name="robots" content="index,follow" />
 
 <meta property="og:type" content="website" />
@@ -14,14 +17,14 @@
 <meta property="og:locale" content="pt_BR" />
 <meta property="og:title" content="Mythos · Não vendemos alcance. Vendemos faturamento." />
 <meta property="og:description" content="Tráfego, site, automação, conteúdo e dado numa estrutura só. Agência de performance BR + PY." />
-<meta property="og:url" content="https://igorarienti-a11y.github.io/mythos-lp/" />
-<meta property="og:image" content="https://igorarienti-a11y.github.io/mythos-lp/og.png" />
+<meta property="og:url" content="https://www.agenciamythos.com/" />
+<meta property="og:image" content="https://www.agenciamythos.com/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Mythos · Não vendemos alcance. Vendemos faturamento." />
 <meta name="twitter:description" content="Tráfego, site, automação, conteúdo e dado numa estrutura só. Agência de performance BR + PY." />
-<meta name="twitter:image" content="https://igorarienti-a11y.github.io/mythos-lp/og.png" />
+<meta name="twitter:image" content="https://www.agenciamythos.com/og.png" />
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%235C068C'/%3E%3Cpath d='M13 47V17h7.5l11.5 17 11.5-17H51v30h-7.5V30L32 46 20.5 30v17z' fill='%23fff'/%3E%3C/svg%3E" />
 
@@ -447,7 +450,9 @@ html.no-anim .rv{opacity:1;transform:none}
   .foot{grid-template-columns:1fr}
   .prob-txt{max-width:none}
   .panel-in{min-height:auto}
-  .panel-in .idx{font-size:170px;bottom:-.28em}
+  /* o numeral é o que mais custa pintar dentro do track que o pin horizontal
+     arrasta: 170px de glifo x 5 painéis, tudo numa camada só */
+  .panel-in .idx{font-size:118px;bottom:-.26em}
 }
 /* Igor mantém a animação ligada mesmo com "reduzir movimento" do Windows
    (MinAnimate=0 liga o prefers-reduced-motion sem o usuário pedir).
@@ -719,7 +724,7 @@ window.MYTHOS = {
 
       <article class="panel"><div class="panel-in">
         <span class="idx" aria-hidden="true">5</span>
-        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28h24"/><rect x="6" y="18" width="5" height="10"/><rect x="14" y="11" width="5" height="17"/><rect x="22" y="21" width="5" height="7"/><path d="M6 8l7 5 6-7 8 6"/></svg>
+        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27h26"/><rect x="6" y="17" width="5" height="10"/><rect x="13.5" y="10" width="5" height="17"/><rect x="21" y="20" width="5" height="7"/></svg>
         <div>
           <span class="num">05 / 05</span>
           <h3>Dados</h3>
@@ -803,7 +808,7 @@ window.MYTHOS = {
         <p>Página, rastreamento, automação e CRM no lugar. Campanha em cima de estrutura torta é dinheiro no lixo com relatório bonito.</p>
       </div>
       <div class="step rv">
-        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h26l-9 11v11l-8-4V16z"/><path d="M23 3l6 6M29 3v6h-6" stroke-width="1.75"/></svg>
+        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h24l-10.5 12v8l-3-2v-6z"/></svg>
         <span class="sn">03</span>
         <h3>Tráfego</h3>
         <p>Sobe campanha, testa criativo, corta o que não paga. Toda semana, não todo trimestre.</p>
@@ -1007,9 +1012,9 @@ function setMenu(open){
   navlinks.classList.toggle('open', open);
   burger.classList.toggle('x', open);
   document.body.classList.toggle('no-scroll', open);
-  // overflow:hidden no body não segura o normalizeScroll, que lê o toque direto:
-  // sem isto a página rola atrás do menu aberto no celular
-  if (window.ScrollTrigger && ScrollTrigger.isTouch === 1) ScrollTrigger.normalizeScroll(!open);
+  // só faz diferença com o normalizeScroll ligado (ver TOQUE_NORMALIZA); sem ele o
+  // overflow:hidden no body já segura a página sozinho
+  if (window.ScrollTrigger && ScrollTrigger.normalizeScroll()) ScrollTrigger.normalizeScroll(!open);
   burger.setAttribute('aria-expanded', open ? 'true' : 'false');
   burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
 }
@@ -1059,9 +1064,18 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 /* No celular o ScrollSmoother não entra. Com smoothTouch:false ele já não suavizava
    nada, mas continuava embrulhando a página inteira num wrapper position:fixed com
    transform -- uma camada de composição do tamanho do documento, que é justamente o
-   que faz a rolagem engasgar no aparelho fraco. Em troca liga-se o normalizeScroll:
-   ele traz a rolagem do toque para a mesma thread do ScrollTrigger, e é o que mantém
-   o pin colado no dedo em vez de correr atrás dele. */
+   que faz a rolagem engasgar no aparelho fraco.
+
+   E o normalizeScroll TAMBÉM fica de fora, apesar de ser o que a doc do GSAP indica
+   para pin no celular. Ele tira a rolagem do compositor e passa a dirigi-la por JS:
+   no iPhone isso troca o scroll nativo -- que roda fora da thread principal e não
+   engasga -- por um que depende de cada frame de JS. Foi exatamente a "leve travada
+   de fps" que o Igor viu no aparelho dele em 27/08. Rolagem nativa vence.
+
+   TOQUE_NORMALIZA = true devolve o comportamento anterior. Vale se algum pin passar
+   a correr atrás do dedo em vez de ficar colado: é um ou outro, não dá para ter os
+   dois. */
+var TOQUE_NORMALIZA = false;
 var smoother = (QA_SEM_SMOOTHER || TOQUE) ? null : ScrollSmoother.create({
   wrapper:'#smooth-wrapper',
   content:'#smooth-content',
@@ -1071,7 +1085,7 @@ var smoother = (QA_SEM_SMOOTHER || TOQUE) ? null : ScrollSmoother.create({
   normalizeScroll: true,
   ignoreMobileResize: true
 });
-if (TOQUE) ScrollTrigger.normalizeScroll(true);
+if (TOQUE && TOQUE_NORMALIZA) ScrollTrigger.normalizeScroll(true);
 if(smoother) smoother.scrollTop(0); else window.scrollTo(0,0);
 
 /* ---------- o que só existe por causa do header ----------
