@@ -228,6 +228,9 @@ header.over-dark .progress{background:#fff}
 .panel-in>*{position:relative;z-index:1}
 .panel-in .num{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.2em;color:var(--roxo)}
 .panel-in h3{font-size:clamp(28px,3.5vw,50px);margin:var(--s-4) 0 var(--s-4);line-height:.95}
+/* abre espaço para o ícone no canto: sem isto o título de duas palavras
+   ("Sites & landing pages") passava por baixo dele */
+.panel-in .num{padding-right:60px;display:inline-block}
 .panel-in p{font-size:clamp(15px,1.15vw,17.5px);color:var(--tinta-60);max-width:42ch;font-weight:500}
 .panel-in ul{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-6)}
 .panel-in li{font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
@@ -257,6 +260,18 @@ header.over-dark .progress{background:#fff}
 .case-note{font-family:var(--mono);font-size:12.5px;color:var(--tinta-40);margin-top:var(--s-6);
   padding-top:var(--s-5);border-top:1px solid var(--linha);max-width:60ch}
 
+/* ==================== LINGUAGEM DE ÍCONE ====================
+   Traço 1.75, ponta e junção RETAS (butt/miter). É o "canto vivo" do
+   sistema aplicado ao desenho: ícone de ponta arredondada é o dialeto do
+   Nubank, que é a anti-referência declarada no .impeccable.md.
+   Cor = tinta. O roxo continua escasso: só case, CTA e palavra de virada. */
+.pic{fill:none;stroke:var(--tinta);stroke-width:1.75;
+  stroke-linecap:butt;stroke-linejoin:miter;display:block;flex:0 0 auto}
+.panel-in .pic{position:absolute;top:clamp(28px,3.6vw,54px);right:clamp(28px,3.6vw,54px);
+  width:clamp(38px,3.4vw,48px);height:clamp(38px,3.4vw,48px);z-index:1}
+.step .pic{width:44px;height:44px;margin-bottom:var(--s-4);stroke:var(--roxo);stroke-width:1.5}
+@media(max-width:560px){ .step .pic{width:36px;height:36px} }
+
 /* ==================== MÉTODO ==================== */
 #metodo{background:var(--osso)}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(16px,2.4vw,32px);margin-top:var(--s-8);position:relative}
@@ -283,6 +298,20 @@ header.over-dark .progress{background:#fff}
 .pais .fl{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--roxo);font-weight:600}
 .pais h3{font-size:clamp(30px,4.4vw,62px);margin:16px 0 16px}
 .pais p{font-size:16px;color:var(--tinta-60);max-width:34ch;font-weight:500}
+/* A fronteira desenhada: dois campos e a linha tracejada entre eles, com a
+   seta atravessando nos dois sentidos. Geometria chapada, sem mapa -- mapa
+   pediria contorno de país de verdade e aqui não há material para isso. */
+.fronteira-gfx{margin-top:clamp(40px,6vh,72px);width:100%;height:auto;display:block;
+  fill:none;stroke-linecap:butt;stroke-linejoin:miter}
+.fronteira-gfx .campo{fill:var(--osso);stroke:none}
+.fronteira-gfx .campo-roxo{fill:var(--roxo);stroke:none}
+.fronteira-gfx .corte{stroke:var(--tinta);stroke-width:2;stroke-dasharray:10 9}
+.fronteira-gfx .faixa{fill:var(--branco);stroke:none}
+.fronteira-gfx .seta{stroke-width:2.5;fill:none;stroke:var(--roxo)}
+.fronteira-gfx .sigla{stroke:none;font-family:var(--sans);font-weight:900;
+  font-size:92px;letter-spacing:-.05em}
+.fronteira-gfx .sigla-br{fill:var(--tinta)}
+.fronteira-gfx .sigla-py{fill:#fff}
 
 /* ==================== CONTATO ==================== */
 #contato{background:var(--roxo);color:#fff}
@@ -347,7 +376,11 @@ footer{background:var(--tinta);color:#fff;padding:clamp(56px,8vh,90px) 0 36px}
   display:none;place-items:center;background:#25D366;transition:transform .3s cubic-bezier(.2,.75,.2,1)}
 .wafab.on{display:grid}
 .wafab:hover{transform:scale(1.08)}
-.wafab svg{width:29px;height:29px;fill:#fff}
+/* mesma marca traçada do link de contato: um glifo só para os dois lugares.
+   O anterior era um brasão preenchido de outra família — e o Chrome recusava
+   o `d` dele ("Expected number"), então o botão nascia com o ícone cortado. */
+.wafab svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;
+  stroke-linecap:butt;stroke-linejoin:miter}
 
 /* ==================== REVEAL genérico (fallback) ==================== */
 .rv{opacity:0;transform:translateY(26px)}
@@ -367,7 +400,9 @@ html.no-anim .rv{opacity:1;transform:none}
   .nav-links.open{transform:translateX(0)}
   /* 25px de altura era so a linha do texto: no drawer o dedo precisa de area */
   .nav-links a{font-size:16px;opacity:1;padding:12px 0;width:100%}
-  .nav-links a.btn{width:100%;background:#fff;color:var(--roxo)}
+  /* o CTA do drawer vinha com 26px de altura: o .btn e flex com os spans
+     do hover fora do fluxo, entao o padding era a altura inteira */
+  .nav-links a.btn{width:100%;background:#fff;color:var(--roxo);min-height:52px}
   .burger{display:flex}
   .burger.x span:nth-child(1){transform:translateY(7px) rotate(45deg)}
   .burger.x span:nth-child(2){opacity:0}
@@ -543,7 +578,7 @@ window.MYTHOS = {
 </div>
 
 <a class="wafab wa-link" id="wafab" href="#" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
-  <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.43 12.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47s1.07 2.86 1.22 3.06c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.23 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+  <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/></svg>
 </a>
 
 <div id="smooth-wrapper">
@@ -618,6 +653,7 @@ window.MYTHOS = {
 
       <article class="panel"><div class="panel-in">
         <span class="idx" aria-hidden="true">1</span>
+        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v7M16 22v7M3 16h7M22 16h7"/><rect x="10" y="10" width="12" height="12"/><rect x="14.5" y="14.5" width="3" height="3"/></svg>
         <div>
           <span class="num">01 / 05</span>
           <h3>Tráfego pago</h3>
@@ -629,6 +665,7 @@ window.MYTHOS = {
 
       <article class="panel"><div class="panel-in">
         <span class="idx" aria-hidden="true">2</span>
+        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20"/><path d="M3 12h26M7 9h2M11 9h2"/><path d="M12 17h8M12 21h5"/></svg>
         <div>
           <span class="num">02 / 05</span>
           <h3>Sites &amp; landing pages</h3>
@@ -640,6 +677,7 @@ window.MYTHOS = {
 
       <article class="panel"><div class="panel-in">
         <span class="idx" aria-hidden="true">3</span>
+        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="7" height="7"/><rect x="22" y="4" width="7" height="7"/><rect x="12.5" y="21" width="7" height="7"/><path d="M6.5 11v5h19v-5M16 16v5"/></svg>
         <div>
           <span class="num">03 / 05</span>
           <h3>Automação &amp; CRM</h3>
@@ -651,6 +689,7 @@ window.MYTHOS = {
 
       <article class="panel"><div class="panel-in">
         <span class="idx" aria-hidden="true">4</span>
+        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="18"/><path d="M13 9.5l7 4.5-7 4.5z"/><path d="M9 27h14"/></svg>
         <div>
           <span class="num">04 / 05</span>
           <h3>Social &amp; conteúdo</h3>
@@ -662,6 +701,7 @@ window.MYTHOS = {
 
       <article class="panel"><div class="panel-in">
         <span class="idx" aria-hidden="true">5</span>
+        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28h24"/><rect x="6" y="18" width="5" height="10"/><rect x="14" y="11" width="5" height="17"/><rect x="22" y="21" width="5" height="7"/><path d="M6 8l7 5 6-7 8 6"/></svg>
         <div>
           <span class="num">05 / 05</span>
           <h3>Dados</h3>
@@ -735,21 +775,25 @@ window.MYTHOS = {
         <line id="metodoPath" x1="0" y1="1" x2="100%" y2="1" stroke="#5C068C" stroke-width="2"/>
       </svg>
       <div class="step rv">
+        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><path d="M20 20l8 8"/><path d="M8 14l3-4 3 5 3-7"/></svg>
         <span class="sn">01</span>
         <h3>Diagnóstico</h3>
         <p>Antes da verba, os números: oferta, margem, ciclo de venda e onde o dinheiro está vazando hoje. Se não fizer sentido, falamos.</p>
       </div>
       <div class="step rv">
+        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="20" width="24" height="8"/><rect x="7" y="12" width="18" height="8"/><rect x="10" y="4" width="12" height="8"/></svg>
         <span class="sn">02</span>
         <h3>Estrutura</h3>
         <p>Página, rastreamento, automação e CRM no lugar. Campanha em cima de estrutura torta é dinheiro no lixo com relatório bonito.</p>
       </div>
       <div class="step rv">
+        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h26l-9 11v11l-8-4V16z"/><path d="M23 3l6 6M29 3v6h-6" stroke-width="1.75"/></svg>
         <span class="sn">03</span>
         <h3>Tráfego</h3>
         <p>Sobe campanha, testa criativo, corta o que não paga. Toda semana, não todo trimestre.</p>
       </div>
       <div class="step rv">
+        <svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24"/><path d="M9 16.5l4.5 4.5L23 11"/></svg>
         <span class="sn">04</span>
         <h3>Qualificação</h3>
         <p>Seu comercial marca quem virou cliente, e isso volta para a campanha. É aqui que 5,49% vira 51,36%.</p>
@@ -781,6 +825,22 @@ window.MYTHOS = {
         <p>Operação real do outro lado da fronteira — CTWA, catálogo e marketplace com quem entende o mercado de lá, não com tradução automática.</p>
       </div>
     </div>
+
+    <!-- A fronteira desenhada: dois campos chapados e a linha que os separa, com a
+         operação atravessando nos dois sentidos. Geometria, não mapa: contorno de
+         país de verdade exigiria material que não existe aqui, e mapa mal desenhado
+         é pior que nenhum. O roxo entra como massa, que é a regra do sistema. -->
+    <svg class="fronteira-gfx rv" viewBox="0 0 900 230" preserveAspectRatio="xMidYMid meet"
+         role="img" aria-label="A operação atravessa a fronteira nos dois sentidos: Brasil e Paraguai.">
+      <rect class="campo" x="0" y="0" width="446" height="230"/>
+      <rect class="campo-roxo" x="454" y="0" width="446" height="230"/>
+      <rect class="faixa" x="0" y="132" width="900" height="98"/>
+      <path class="corte" d="M450 0v230"/>
+      <text class="sigla sigla-br" x="40" y="104">BR</text>
+      <text class="sigla sigla-py" x="494" y="104">PY</text>
+      <path class="seta" d="M120 166h660M748 152l32 14-32 14"/>
+      <path class="seta" d="M780 200H120M152 186l-32 14 32 14"/>
+    </svg>
   </div>
 </section>
 
@@ -973,7 +1033,7 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText, DrawSVGPlugin);
    com transform, e nesse estado o screenshot do Playwright/Chrome headless pinta
    só o primeiro frame — tudo abaixo da dobra sai em branco, dando falso negativo.
    Ligar isto devolve o scroll nativo e as capturas voltam a funcionar. */
-var QA_SEM_SMOOTHER = false;
+var QA_SEM_SMOOTHER = /[?&]qa=1(&|$)/.test(location.search);
 
 /* TOQUE = celular/tablet. ScrollTrigger.isTouch: 0 = só mouse, 1 = só toque, 2 = os dois. */
 var TOQUE = ScrollTrigger.isTouch === 1;
