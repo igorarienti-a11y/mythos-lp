@@ -107,10 +107,19 @@ function doPost(e) {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (!body.nome && !body.email && !body.telefone) return json_({ ok: false, error: 'payload vazio' });
 
+    // v9: retry seguro, deduplicado antes de inserir a linha, sob o mesmo lock.
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA);
+    const heads = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    const eventCol = heads.indexOf('Event ID') + 1;
+    if (body.event_id && eventCol && sheet.getLastRow() > 1) {
+      const found = sheet.getRange(2, eventCol, sheet.getLastRow()-1, 1)
+        .createTextFinder(String(body.event_id)).matchEntireCell(true).findNext();
+      if (found) return json_({ok:true, duplicate:true});
+    }
     const linha = gravar_(body);
     let capi = 'sem config';
     try {
-      capi = enviarLead_(body);
+      capi = body.consentimento_tracking === false ? 'sem consentimento de medição' : enviarLead_(body);
     } catch (err) {
       capi = 'ERRO: ' + err.message;
     }
@@ -140,6 +149,10 @@ function gravar_(b) {
     'empresa': String(b.empresa || '').trim(),
     'cnpj/ruc': String(b.cnpj || '').trim(),
     'faturamento': rotuloFaturamento_(b.faturamento),
+    'dores': String(b.dores_texto || (b.dores || []).join('; ')),
+    'idioma atendimento': b.idioma || '',
+    'moeda': b.moeda || 'BRL',
+    'consentimento tracking': b.consentimento_tracking === false ? 'negado' : b.consentimento_tracking === true ? 'aceito' : 'legado',
     'status': '',
     'event id': b.event_id || Utilities.getUuid(),
     'primeiro nome': partes[0] || '',
@@ -239,6 +252,8 @@ function onEditInstalado(e) {
     const i = cabecalhos.indexOf(nome);
     return i === -1 ? '' : String(valores[i] || '');
   };
+
+  if (get('Consentimento tracking') === 'negado') return;
 
   const eventId = evento.toLowerCase() + '_' + (get('Event ID') || linha);
   const chave = 'meta_sent_' + eventId;
@@ -409,4 +424,19 @@ function onOpen() {
     .addSeparator()
     .addItem('Limpar cache de dedup', 'limparCache')
     .addToUi();
+}
+
+/** v9: executar somente na atualização autorizada do backend.
+ * Acrescenta colunas ausentes à direita; não altera dados, cabeçalhos ou gatilhos existentes.
+ * Não executar configurarTudo() numa planilha ativa para fazer esta migração.
+ */
+function prepararColunasV9() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA);
+  const extra = ['Dores','Idioma atendimento','Moeda','Consentimento tracking'];
+  const heads = sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];
+  const missing = extra.filter(h => heads.indexOf(h) === -1);
+  if (!missing.length) return;
+  const start = sh.getLastColumn()+1;
+  if (sh.getMaxColumns() < start+missing.length-1) sh.insertColumnsAfter(sh.getMaxColumns(),start+missing.length-1-sh.getMaxColumns());
+  sh.getRange(1,start,1,missing.length).setValues([missing]);
 }
